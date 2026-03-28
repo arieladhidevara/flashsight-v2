@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FlashSight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <h1>FlashSight</h1>
+        <p>Revealing Imagination</p>
+      </div>
+      <div class="state-chips">
+        <span class="chip" id="view-tag">RGB</span>
+        <span class="chip" id="texture-tag">RED</span>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <article class="camera-panel card">
+        <div class="feed-viewport" id="feed-viewport">
+          <img id="main-feed" alt="Main camera feed">
+          <canvas id="hover-mask" class="hover-mask" aria-hidden="true"></canvas>
+          <div id="self-calib-panel" class="self-calib-panel" hidden>
+            <div class="sc-info">
+              <span id="sc-grid">Grid 1/3</span>
+              <span id="sc-captures">Captures: 0</span>
+              <span id="sc-pts">Points: 0</span>
+              <span id="sc-markers">Markers: 0</span>
+              <span id="sc-depth">Depth: ---</span>
+            </div>
+            <div class="sc-actions">
+              <button id="sc-capture-btn" type="button" class="sc-btn sc-capture">Capture</button>
+              <button id="sc-next-btn" type="button" class="sc-btn sc-next" disabled>Next Grid →</button>
+              <button id="sc-cancel-btn" type="button" class="sc-btn sc-cancel">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <p class="status-line" id="status-line">Waiting for runtime data...</p>
+      </article>
+
+      <aside class="right-rail">
+        <article class="card prompt-card">
+          <h2>Prompt</h2>
+          <div class="prompt-stack">
+            <input id="prompt-input" type="text" placeholder="Type texture prompt...">
+            <button id="apply-prompt" class="apply-btn" type="button">Imagine!</button>
+          </div>
+          <div class="upload-row">
+            <input id="texture-upload" type="file" accept="image/*" hidden>
+            <button id="upload-btn" class="upload-mini" type="button">Upload Image</button>
+            <span id="upload-label" class="upload-label"></span>
+          </div>
+          <button id="disable-texture" class="red-mini" type="button">red only</button>
+        </article>
+
+        <article class="card quick-card">
+          <h2>Controls</h2>
+          <div class="quick-grid">
+            <button data-action="toggle_depth" type="button">Depth</button>
+            <button data-action="reset_lasso" type="button">Clear</button>
+            <button id="calibrate-btn" data-action="run_calibration" type="button">Calibrate</button>
+            <button id="self-calibrate-btn" data-action="run_self_calibration" type="button" class="beta-btn">Self-Calibrate (beta)</button>
+          </div>
+        </article>
+
+        <article class="card layer-card">
+          <div class="layer-head">
+            <h2>Layers</h2>
+            <button id="create-layer-btn" class="layer-add-btn" type="button" aria-label="Create new layer">+</button>
+          </div>
+          <div id="layer-list" class="layer-list"></div>
+        </article>
+
+        <details class="card advanced-card">
+          <summary>Advanced Settings</summary>
+          <div class="advanced-body">
+            <div class="status-grid">
+              <div class="metric"><span>Target</span><strong id="metric-target">-</strong></div>
+              <div class="metric"><span>Distance</span><strong id="metric-distance">-</strong></div>
+              <div class="metric"><span>Lost</span><strong id="metric-lost">-</strong></div>
+              <div class="metric"><span>FPS</span><strong id="metric-fps">-</strong></div>
+              <div class="metric"><span>Feedback</span><strong id="metric-feedback">-</strong></div>
+              <div class="metric"><span>Geometry</span><strong id="metric-geometry">-</strong></div>
+            </div>
+            <label class="adv-toggle" for="toggle-pointer-debug">
+              <input id="toggle-pointer-debug" type="checkbox">
+              <span>Show Finger Debug</span>
+            </label>
+          </div>
+        </details>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# FlashSight dependencies for Python 3.10
+# Note: install PyTorch CUDA separately before this file.
+accelerate==0.24.1
+diffusers==0.24.0
+huggingface-hub==0.25.2
+matplotlib==3.8.4
+mediapipe==0.10.14
+numpy==1.26.4
+omegaconf==2.3.0
+opencv-python==4.10.0.84
+pillow==10.4.0
+pyrealsense2==2.56.5.9235
+msgpack>=1.0.0
+requests==2.32.3
+websocket-client>=1.7.0
+safetensors==0.4.5
+scipy==1.13.1
+streamdiffusion==0.1.1
+tqdm==4.67.1
+transformers>=4.41.0  # >=4.41 required for Depth Anything V2 (--depth-ai flag); 4.35 works without --depth-ai
+ultralytics==8.4.14

@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+*.so
+.Python
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+env/
+ENV/
+.python-version
+
+# Build / tooling caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.nox/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local project artifacts
+TEMP/
+.claude/
+training_data/
+selfcalib_debug_*.jpg
+projector_calibration*.json
+projector_calibration*.txt
+projector_homography_calibration.json
+projector_3d_calibration.json
+
+# Runtime calibration artifacts
+calibration_data/*.json
+calibration_data/*.txt
+!calibration_data/README.md
+
+# Large model checkpoints (use LFS or manual download)
+models/*.pt
+models/*.pth
+models/*.bin
+!models/README.md
+
