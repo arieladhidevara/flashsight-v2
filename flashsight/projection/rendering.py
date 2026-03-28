@@ -1,10 +1,95 @@
 import cv2
 import numpy as np
 
-from flashsight.config import ProjectionLayer
-from flashsight.texture_gen import apply_projector_fill
-from flashsight.projection import project_mask_to_projector_u8
+from flashsight.config import (
+    DEPTH_MIN_M,
+    DEPTH_MAX_M,
+    DEPTH_VIEW_NEAR_M,
+    DEPTH_VIEW_FAR_M,
+    DEPTH_VIEW_FOCUS_BELOW_M,
+    DEPTH_VIEW_FOCUS_ABOVE_M,
+    DEPTH_RENDER_BAND_M,
+    DEPTH_RED_ALPHA,
+    ProjectionLayer,
+)
+from flashsight.texture.generator import apply_projector_fill
+from flashsight.projection.mapping import project_mask_to_projector_u8
 from flashsight.config import CameraIntrinsics
+
+
+def make_depth_arctic_view(depth_m: np.ndarray, focus_depth_m: float | None = None) -> np.ndarray:
+    if focus_depth_m is not None and np.isfinite(focus_depth_m):
+        lo = max(DEPTH_MIN_M, focus_depth_m - DEPTH_VIEW_FOCUS_BELOW_M)
+        hi = min(DEPTH_MAX_M, focus_depth_m + DEPTH_VIEW_FOCUS_ABOVE_M)
+    else:
+        lo = max(DEPTH_MIN_M, DEPTH_VIEW_NEAR_M)
+        hi = min(DEPTH_MAX_M, DEPTH_VIEW_FAR_M)
+
+    if hi - lo < 1e-4:
+        hi = lo + 1e-4
+
+    valid = np.isfinite(depth_m) & (depth_m > DEPTH_MIN_M) & (depth_m < DEPTH_MAX_M)
+    if not np.any(valid):
+        blank = np.zeros((*depth_m.shape, 3), dtype=np.uint8)
+        blank[:, :] = (20, 20, 20)
+        return blank
+
+    clipped = np.clip(depth_m, lo, hi)
+    z = (clipped - lo) / (hi - lo)
+    z = z.astype(np.float32)
+
+    fill = float(np.median(z[valid]))
+    z[~valid] = fill
+
+    z = cv2.bilateralFilter(z, d=7, sigmaColor=0.08, sigmaSpace=7)
+    z = cv2.GaussianBlur(z, (0, 0), 0.95)
+    z = np.clip(z, 0.0, 1.0)
+
+    hue = np.clip(24.0 + (92.0 * z), 0.0, 179.0).astype(np.uint8)
+    sat = np.clip(220.0 - (50.0 * z), 0.0, 255.0).astype(np.uint8)
+    val = np.clip(245.0 - (190.0 * np.power(z, 0.92)), 20.0, 255.0).astype(np.uint8)
+    hsv = np.dstack((hue, sat, val))
+    out = cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+    out[~valid] = (22, 22, 22)
+    return out
+
+
+def paint_depth_target_red(
+    base_bgr: np.ndarray,
+    depth_m: np.ndarray,
+    target_mask: np.ndarray | None,
+    focus_depth_m: float | None,
+) -> np.ndarray:
+    if target_mask is None or not np.any(target_mask):
+        return base_bgr
+
+    valid = np.isfinite(depth_m) & (depth_m > DEPTH_MIN_M) & (depth_m < DEPTH_MAX_M)
+    if focus_depth_m is not None and np.isfinite(focus_depth_m):
+        near = max(DEPTH_MIN_M, focus_depth_m - DEPTH_RENDER_BAND_M)
+        far = min(DEPTH_MAX_M, focus_depth_m + DEPTH_RENDER_BAND_M)
+        depth_band = valid & (depth_m >= near) & (depth_m <= far)
+    else:
+        depth_band = valid
+
+    m = target_mask & depth_band
+    if not np.any(m):
+        m = target_mask & valid
+        if not np.any(m):
+            return base_bgr
+
+    m_u8 = (m.astype(np.uint8) * 255)
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    m_u8 = cv2.morphologyEx(m_u8, cv2.MORPH_CLOSE, k, iterations=1)
+    m_u8 = cv2.morphologyEx(m_u8, cv2.MORPH_OPEN, k, iterations=1)
+    m = m_u8 > 0
+
+    out = base_bgr.copy()
+    red = np.zeros_like(out)
+    red[:, :] = (28, 32, 235)
+    alpha = DEPTH_RED_ALPHA
+    out[m] = (out[m].astype(np.float32) * (1.0 - alpha) + red[m].astype(np.float32) * alpha).astype(np.uint8)
+    return out
 
 
 def blend_projector_overlay(

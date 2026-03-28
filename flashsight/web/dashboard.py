@@ -54,7 +54,11 @@ class DashboardServer:
     ) -> None:
         self.host = str(host)
         self.port = int(port)
-        self.assets_dir = Path(assets_dir) if assets_dir is not None else (Path(__file__).resolve().parent / "frontend")
+        self.assets_dir = (
+            Path(assets_dir)
+            if assets_dir is not None
+            else (Path(__file__).resolve().parents[2] / "frontend")
+        )
         self._jpeg_quality = int(np.clip(int(jpeg_quality), 45, 95))
 
         self._lock = threading.Lock()

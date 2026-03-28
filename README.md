@@ -1,99 +1,107 @@
 # FlashSight v2
 
-FlashSight v2 adalah sistem real-time untuk:
-- deteksi + tracking objek dari kamera,
-- pemetaan mask ke proyektor (3D reprojection atau homography),
-- overlay proyeksi dinamis (red/texture),
-- dashboard web untuk kontrol runtime.
+FlashSight v2 is a real-time projector-camera system for object tracking and dynamic projection mapping. It combines camera-side segmentation/tracking, projector mapping (3D calibration or homography fallback), and a browser-based control dashboard.
 
-Repository ini sudah direstruktur jadi package modular di `flashsight/`.
-
-## Struktur Utama
+## Current Repository Layout
 
 ```text
-flashsight/
-  capture/
-  calibration/
-  tracking/
-  detection/
-  projection/
-  geometry/
-  texture/
-  utils/
-  runtime.py
-main.py
-frontend/
-scripts/
-models/
-calibration_data/
+FlashSight-v2/
+  main.py
+  flashsight/
+    calibration/
+    capture/
+    detection/
+    geometry/
+    projection/
+    texture/
+    tracking/
+    utils/
+    web/
+      dashboard.py
+  frontend/
+  scripts/
+  models/
+  calibration_data/
 ```
+
+## What It Does
+
+- Real-time object selection and tracking from camera input.
+- Projection mapping to projector space using:
+  - 3D projector calibration (preferred), or
+  - Homography fallback.
+- Multiple projection styles:
+  - `red` (solid red mask),
+  - `stream` (diffusion-based texture),
+  - `krea` (Krea realtime video mode).
+- Local web dashboard for controls, status, and frame streaming.
+- Optional self-calibration flow from the web UI.
 
 ## Requirements
 
 - Python 3.10
-- NVIDIA GPU + CUDA (runtime utama GPU-only)
-- Intel RealSense SDK + `pyrealsense2` (kecuali mode webcam)
+- NVIDIA GPU with CUDA-enabled PyTorch (main runtime is GPU-only)
+- Intel RealSense SDK + `pyrealsense2` for depth mode
+- Webcam mode is available for testing without RealSense depth
 
-Install dependency:
+## Installation
 
 ```bash
 pip install -r requirements-py310.txt
 ```
 
-Catatan:
-- Install PyTorch CUDA sesuai versi CUDA kamu sebelum install dependency lainnya.
-- File model `.pt` tidak di-commit (ukurannya besar). Lihat `models/README.md`.
+Notes:
+- Install the CUDA build of PyTorch first (matching your CUDA version).
+- Model checkpoints are not committed by default. See `models/README.md`.
 
-## Menjalankan App
+## Run
 
-Jalankan runtime utama:
+Default runtime:
 
 ```bash
 python main.py
 ```
 
-Mode webcam (tanpa RealSense depth):
+Webcam mode (no RealSense depth):
 
 ```bash
 python main.py --webcam
 ```
 
-## Kalibrasi
-
-Kalibrasi dari wrapper:
+Common startup options:
 
 ```bash
-python calibration.py
+python main.py --recalibrate-3d
+python main.py --startup-calibrate-if-missing
+python main.py --calibrate-only
+python main.py --no-web-ui --main-window
+python main.py --help
 ```
 
-Tool kalibrasi kamera/proyektor legacy:
+## Calibration Data
+
+Default calibration outputs are stored in:
+
+- `calibration_data/projector_3d_calibration.json`
+- `calibration_data/projector_homography_calibration.json`
+
+Debug snapshots are stored in:
+
+- `calibration_data/debug/selfcalib_debug_camera.jpg`
+- `calibration_data/debug/selfcalib_debug_projected.jpg`
+
+These files are environment-specific and mostly git-ignored.
+
+## Utility Scripts
+
+RealSense preview:
 
 ```bash
-python projector_camera_calibration.py
-```
-
-## Script Tambahan
-
-Preview RealSense:
-
-```bash
-python realsense_preview.py
-# atau
 python scripts/preview_realsense.py
 ```
 
-Train SAM2:
+SAM2 training helper:
 
 ```bash
-python train_sam2.py
-# atau
 python scripts/train_sam2.py
 ```
-
-## Data Lokal
-
-- `models/` untuk checkpoint model lokal.
-- `calibration_data/` untuk file hasil kalibrasi per device/environment.
-
-Kedua folder ini diset agar artifact besar/lokal tidak otomatis masuk Git.
-

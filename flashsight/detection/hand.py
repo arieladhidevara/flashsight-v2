@@ -10,7 +10,7 @@ from flashsight.config import (
     POINTER_MIN_CONTOUR_AREA,
     POINTER_MAX_CONTOUR_AREA,
 )
-from flashsight.mask_utils import sample_depth_near_pixel
+from flashsight.utils.mask import sample_depth_near_pixel
 
 
 def _estimate_index_only_from_landmarks(hand_lm: Any, mp_hands_module: Any) -> bool:

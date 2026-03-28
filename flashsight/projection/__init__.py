@@ -14,6 +14,8 @@ from flashsight.projection.rendering import (
     blend_projector_overlay,
     compose_projector_layers,
     draw_dashed_contour_from_mask,
+    make_depth_arctic_view,
+    paint_depth_target_red,
 )
 
 __all__ = [
@@ -30,4 +32,6 @@ __all__ = [
     "blend_projector_gradient_overlay",
     "draw_dashed_contour_from_mask",
     "compose_projector_layers",
+    "make_depth_arctic_view",
+    "paint_depth_target_red",
 ]

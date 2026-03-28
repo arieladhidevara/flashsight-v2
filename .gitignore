@@ -36,7 +36,7 @@ Thumbs.db
 TEMP/
 .claude/
 training_data/
-selfcalib_debug_*.jpg
+calibration_data/debug/selfcalib_debug_*.jpg
 projector_calibration*.json
 projector_calibration*.txt
 projector_homography_calibration.json
@@ -52,4 +52,5 @@ models/*.pt
 models/*.pth
 models/*.bin
 !models/README.md
+
 

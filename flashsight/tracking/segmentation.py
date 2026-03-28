@@ -32,14 +32,14 @@ from flashsight.config import (
     TRACKER_CFG,
     WhiteModel,
 )
-from flashsight.mask_utils import (
+from flashsight.utils.mask import (
     keep_largest_component,
     find_nearest_true_pixel,
     sample_depth_near_pixel,
     estimate_white_model,
     white_mask_hsv_lab,
 )
-from flashsight.depth_utils import compute_mask_median_depth
+from flashsight.tracking.motion import compute_mask_median_depth
 
 
 def build_color_similarity_mask_from_click(

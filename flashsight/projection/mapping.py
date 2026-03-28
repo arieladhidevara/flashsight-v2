@@ -14,7 +14,7 @@ from flashsight.config import (
     COLOR_W,
     COLOR_H,
 )
-from flashsight.mask_utils import keep_largest_component
+from flashsight.utils.mask import keep_largest_component
 
 # Global mutable references used by map_view_xy_to_source_xy.
 # These are set from main.py at runtime.
@@ -376,7 +376,7 @@ def build_projector_red_mask(
     projector_offset_xy: tuple[float, float],
     texture_bgr: np.ndarray | None = None,
 ) -> np.ndarray:
-    from flashsight.texture_gen import apply_projector_fill
+    from flashsight.texture.generator import apply_projector_fill
     out = np.zeros(projector_shape, dtype=np.uint8)
     proj_mask = project_mask_to_projector_u8(
         projector_shape,
